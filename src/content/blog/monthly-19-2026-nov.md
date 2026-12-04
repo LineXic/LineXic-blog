@@ -15,4 +15,8 @@ draft: false
 ## Ladybird
 
 ![Ladybird](https://cdn.beekka.com/blogimg/asset/202611/bg2026112403.webp)
-在我两年前写的文章[《GitHub 创始人资助 Ladybird 开源》](https://www.linexic.top/post/ladybird/)中提到了 Ladybird 浏览器，原本预计今年夏天出正式版的结果这一等就到了冬天，上个星期看阮一峰的博客的时候才知道他已经出第一个可用版本了，不过我看了看[官网](https://ladybird.org/)只有 Linux 和 mac 两个版本，有时间用虚拟机体验一下
+在我两年前写的文章[《GitHub 创始人资助 Ladybird 开源》](https://www.linexic.top/post/ladybird/)中提到了 Ladybird 浏览器，原本预计今年夏天出正式版的结果这一等就到了冬天，上个星期看阮一峰的博客的时候才知道他已经出第一个可用版本了，阮一峰是这样评价 Ladybird 的
+
+> 它很可能将来会取代 Firefox 的位置。
+
+不过我看了看[官网](https://ladybird.org/)只有 Linux 和 mac 两个版本，有时间用虚拟机体验一下
