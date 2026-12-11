@@ -2,6 +2,7 @@
 title: ' Ladybird 在 Debian 13 上不完全安装和测评指南'
 description: '没有 Linux 系统便用 InsatBox 尝试，这是一篇在 Ai 的帮助下写的安装和测试'
 pubDate: '2026-12-11'
+updatedDate:'2026-12-12'
 ---
 
 ## 1. 环境说明
@@ -11,9 +12,8 @@ cat /etc/os-release
 ```
 ![Linux版本查询](https://img.linexic.top/file/zsl0Sfn3.png)
 
-> 系统：Debian 13 trixie，4 vCPU / 8 GiB，20 GiB 磁盘（`/data`），HOME 为 `/data/home`，登录用户 `dev`，免密 sudo，无 GPU
+> 系统：Debian 13 trixie，4 vCPU / 8 GiB，20 GiB 磁盘（`/data`），HOME 为 `/data/home`，登录用户 `dev`，免密 sudo，无 GPU<br>
 > 浏览器：Ladybird 2026.49.0
-> 完成时间：2026-12-07，后续于 2026-12-07、2026-12-11 两次验证可启动
 
 - Ladybird 没有 apt 包，只能用官方预编译 AppImage。
 - AppImage 文件：`ladybird-2026.49.0-Linux-x86_64.AppImage`，114 MB，放在 `/data/home`。
