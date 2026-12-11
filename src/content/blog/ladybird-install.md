@@ -2,7 +2,7 @@
 title: ' Ladybird 在 Debian 13 上不完全安装和测评指南'
 description: '没有 Linux 系统便用 InsatBox 尝试，这是一篇在 Ai 的帮助下写的安装和测试'
 pubDate: '2026-12-11'
-updatedDate:'2026-12-12'
+updatedDate: '2026-12-12'
 ---
 
 ## 1. 环境说明
