@@ -97,6 +97,19 @@ body {
     }
 }
 
+/* 行内代码换行 */
+.prose :not(pre) > code {
+    overflow-wrap: anywhere;
+}
+
+@media (width < 48rem) {
+    .prose pre,
+    .prose pre code {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+}
+
 /* Hack: 改善 kbd 间距不够的问题 */
 .prose kbd:has(kbd) {
     padding: 0.5rem;
