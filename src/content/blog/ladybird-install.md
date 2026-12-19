@@ -12,8 +12,7 @@ cat /etc/os-release
 ```
 ![Linux版本查询](https://img.linexic.top/file/zsl0Sfn3.png)
 
-> 系统：Debian 13 trixie，4 vCPU / 8 GiB，20 GiB 磁盘（`/data`），HOME 为 `/data/home`，登录用户 `dev`，免密 sudo，无 GPU<br>
-> 浏览器：Ladybird 2026.49.0
+> 系统：Debian 13 trixie，4 vCPU / 8 GiB，20 GiB 磁盘（`/data`），HOME 为 `/data/home`，登录用户 `dev`，免密 sudo，无 GPU
 
 - Ladybird 没有 apt 包，只能用官方预编译 AppImage。
 - AppImage 文件：`ladybird-2026.49.0-Linux-x86_64.AppImage`，114 MB，放在 `/data/home`。
