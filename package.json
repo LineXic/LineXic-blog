@@ -33,8 +33,10 @@
     "svelte": "^5.57.2",
     "tailwind-merge": "^3.7.0",
     "tailwindcss": "^4.3.3",
-    "typescript": "^7.0.2",
     "yamljs": "^0.3.0"
   },
-  "packageManager": "pnpm@12.14.0"
+  "packageManager": "pnpm@12.14.0",
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
 }
