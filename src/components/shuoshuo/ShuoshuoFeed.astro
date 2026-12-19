@@ -1,0 +1,961 @@
+---
+/**
+ * 说说列表（数据来自 Echo 接口，见 ./config.ts）。
+ *
+ * 结构与参考站点一致：骨架屏 → 卡片瀑布流 → 空态 / 错误态，
+ * 并附带图片灯箱（原生 dialog）与「回复」引用到评论框。
+ */
+import { SITE_AUTHOR_AVATAR, SITE_AUTHOR_NAME } from "../../consts";
+import { ICONS } from "./icons";
+
+const author = SITE_AUTHOR_NAME;
+const avatar = SITE_AUTHOR_AVATAR.src;
+
+const skeletons = [
+    { line: "shuoshuo-skeleton-line-short", media: "shuoshuo-skeleton-media" },
+    { line: "shuoshuo-skeleton-line-mid", media: "" },
+    { line: "shuoshuo-skeleton-line-short", media: "shuoshuo-skeleton-media shuoshuo-skeleton-media-small" },
+];
+---
+
+<div
+    id="shuoshuo-feed"
+    class="shuoshuo-feed"
+    data-author={author}
+    data-avatar={avatar}
+    data-state="loading"
+    aria-live="polite"
+>
+    <div class="shuoshuo-feed-state shuoshuo-feed-loading" role="status">
+        <div class="shuoshuo-loading-text">正在加载最新说说...</div>
+        <div class="shuoshuo-skeleton-list" aria-hidden="true">
+            {
+                skeletons.map((skeleton, index) => (
+                    <article class="shuoshuo-skeleton-card" style={`--shuoshuo-skeleton-index: ${index}`}>
+                        <div class="shuoshuo-skeleton-head">
+                            <span class="shuoshuo-skeleton-avatar" />
+                            <span class="shuoshuo-skeleton-meta">
+                                <span class="shuoshuo-skeleton-line shuoshuo-skeleton-line-title" />
+                                <span class="shuoshuo-skeleton-line shuoshuo-skeleton-line-date" />
+                            </span>
+                        </div>
+                        <span class="shuoshuo-skeleton-line" />
+                        <span class={`shuoshuo-skeleton-line ${skeleton.line}`} />
+                        {skeleton.media ? <span class={skeleton.media} /> : null}
+                    </article>
+                ))
+            }
+        </div>
+    </div>
+</div>
+
+<dialog id="shuoshuo-lightbox" class="shuoshuo-lightbox" aria-label="说说图片预览">
+    <button type="button" class="shuoshuo-lightbox-close" aria-label="关闭图片预览" set:html={ICONS.close} />
+    <button type="button" class="shuoshuo-lightbox-nav shuoshuo-lightbox-prev" aria-label="上一张" set:html={ICONS.chevronLeft} />
+    <img class="shuoshuo-lightbox-img" alt="" decoding="async" />
+    <button type="button" class="shuoshuo-lightbox-nav shuoshuo-lightbox-next" aria-label="下一张" set:html={ICONS.chevronRight} />
+    <p class="shuoshuo-lightbox-counter" aria-hidden="true"></p>
+</dialog>
+
+<script>
+    import "./feed";
+</script>
+
+<style is:global>
+    /* ==========================================================================
+       设计变量
+       本项目主题的强调色是 amber（--color-accent-*）、正文是黑/白，
+       这里把参考站点用的 --accent / --foreground / --border / --background
+       映射成自己的 --shuoshuo-* 变量，并保留回退值防止变量被摇掉。
+       ========================================================================== */
+    .shuoshuo-feed,
+    .shuoshuo-lightbox {
+        --shuoshuo-accent: var(--color-accent-500, oklch(76.9% 0.188 70.08));
+        --shuoshuo-foreground: #1f2937;
+        --shuoshuo-background: #ffffff;
+        --shuoshuo-border: #e5e7eb;
+        --shuoshuo-card-bg: #ffffff;
+        --shuoshuo-radius: 1rem;
+        --shuoshuo-radius-sm: 0.75rem;
+        --shuoshuo-surface-tint: linear-gradient(
+            135deg,
+            color-mix(in srgb, var(--shuoshuo-accent) 6%, transparent),
+            transparent 46%
+        );
+        --shuoshuo-surface-soft: color-mix(in srgb, var(--shuoshuo-background) 82%, transparent);
+        --shuoshuo-surface-border: color-mix(in srgb, var(--shuoshuo-border) 22%, transparent);
+        --shuoshuo-surface-label: color-mix(in srgb, var(--shuoshuo-foreground) 84%, transparent);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .shuoshuo-feed,
+        .shuoshuo-lightbox {
+            --shuoshuo-accent: var(--color-accent-400, oklch(82.8% 0.189 84.429));
+            --shuoshuo-foreground: #e5e7eb;
+            --shuoshuo-background: oklch(13% 0.028 261.692);
+            --shuoshuo-border: #374151;
+            --shuoshuo-card-bg: #111827;
+        }
+    }
+
+    /* ==========================================================================
+       容器 / 状态
+       ========================================================================== */
+    .shuoshuo-feed {
+        min-height: 18rem;
+        color: var(--shuoshuo-foreground);
+    }
+
+    .shuoshuo-feed svg {
+        display: block;
+        width: 1em;
+        height: 1em;
+    }
+
+    .shuoshuo-feed-state {
+        padding: 1.5rem 1rem;
+        text-align: center;
+        color: color-mix(in srgb, var(--shuoshuo-foreground) 55%, transparent);
+    }
+
+    .shuoshuo-feed-loading {
+        padding: 1rem 0 0;
+    }
+
+    .shuoshuo-loading-text {
+        margin-bottom: 1rem;
+        font-size: 0.9375rem;
+        letter-spacing: 0.02em;
+        color: color-mix(in srgb, var(--shuoshuo-foreground) 58%, transparent);
+    }
+
+    /* ==========================================================================
+       骨架屏
+       ========================================================================== */
+    .shuoshuo-skeleton-list {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        text-align: start;
+    }
+
+    @media (width >= 720px) {
+        .shuoshuo-skeleton-list {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (width >= 1280px) {
+        .shuoshuo-skeleton-list {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    .shuoshuo-skeleton-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        min-height: 12rem;
+        padding: 0.95rem;
+        overflow: hidden;
+        border: 1px solid color-mix(in srgb, var(--shuoshuo-border) 20%, transparent);
+        border-radius: var(--shuoshuo-radius);
+        background:
+            linear-gradient(135deg, color-mix(in srgb, var(--shuoshuo-accent) 4%, transparent), transparent 48%),
+            color-mix(in srgb, var(--shuoshuo-background) 76%, transparent);
+        box-shadow: 0 10px 30px -26px rgb(0 0 0 / 0.32);
+        animation: 1.6s ease-in-out infinite shuoshuo-skeleton-card-pulse;
+        animation-delay: calc(var(--shuoshuo-skeleton-index, 0) * 0.12s);
+    }
+
+    .shuoshuo-skeleton-head {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .shuoshuo-skeleton-avatar {
+        flex-shrink: 0;
+        width: 2.9rem;
+        height: 2.9rem;
+        border-radius: 999px;
+    }
+
+    .shuoshuo-skeleton-meta {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 0.42rem;
+        min-width: 0;
+    }
+
+    .shuoshuo-skeleton-avatar,
+    .shuoshuo-skeleton-line,
+    .shuoshuo-skeleton-media {
+        position: relative;
+        display: block;
+        overflow: hidden;
+        background: color-mix(in srgb, var(--shuoshuo-foreground) 7%, transparent);
+    }
+
+    .shuoshuo-skeleton-avatar::after,
+    .shuoshuo-skeleton-line::after,
+    .shuoshuo-skeleton-media::after {
+        position: absolute;
+        inset: 0;
+        content: "";
+        background: linear-gradient(
+            90deg,
+            transparent,
+            color-mix(in srgb, var(--shuoshuo-accent) 12%, transparent),
+            transparent
+        );
+        transform: translate(-100%);
+        animation: 1.45s ease-in-out infinite shuoshuo-skeleton-shimmer;
+        animation-delay: calc(var(--shuoshuo-skeleton-index, 0) * 0.12s);
+    }
+
+    .shuoshuo-skeleton-line {
+        width: 100%;
+        height: 0.72rem;
+        border-radius: 999px;
+    }
+
+    .shuoshuo-skeleton-line-title {
+        width: 45%;
+    }
+
+    .shuoshuo-skeleton-line-date {
+        width: 32%;
+        height: 0.58rem;
+        opacity: 0.82;
+    }
+
+    .shuoshuo-skeleton-line-mid {
+        width: 76%;
+    }
+
+    .shuoshuo-skeleton-line-short {
+        width: 58%;
+    }
+
+    .shuoshuo-skeleton-media {
+        height: 6rem;
+        border-radius: var(--shuoshuo-radius-sm);
+    }
+
+    .shuoshuo-skeleton-media-small {
+        height: 4.25rem;
+    }
+
+    @keyframes shuoshuo-skeleton-card-pulse {
+        0%,
+        to {
+            opacity: 0.76;
+        }
+        50% {
+            opacity: 1;
+        }
+    }
+
+    @keyframes shuoshuo-skeleton-shimmer {
+        to {
+            transform: translate(100%);
+        }
+    }
+
+    /* ==========================================================================
+       列表 + 瀑布流（按列分配，不用绝对定位）
+       ========================================================================== */
+    .shuoshuo-feed-list {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .shuoshuo-column {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        gap: 1rem;
+        min-width: 0;
+    }
+
+    .shuoshuo-feed-item {
+        min-width: 0;
+        break-inside: avoid;
+    }
+
+    .shuoshuo-feed-list[data-reveal="pending"] .shuoshuo-feed-item-reveal {
+        opacity: 0;
+    }
+
+    .shuoshuo-feed-list[data-reveal="ready"] .shuoshuo-feed-item-reveal {
+        animation: 0.38s both shuoshuo-card-fade-in;
+        animation-delay: calc(var(--shuoshuo-reveal-index, 0) * 45ms);
+    }
+
+    @keyframes shuoshuo-card-fade-in {
+        0% {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    /* ==========================================================================
+       卡片
+       ========================================================================== */
+    .shuoshuo-card {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid color-mix(in srgb, var(--shuoshuo-border) 24%, transparent);
+        border-radius: var(--shuoshuo-radius);
+        background:
+            linear-gradient(135deg, color-mix(in srgb, var(--shuoshuo-accent) 5%, transparent), transparent 44%),
+            color-mix(in srgb, var(--shuoshuo-background) 78%, transparent);
+        box-shadow: 0 10px 30px -24px rgb(0 0 0 / 0.35);
+        -webkit-backdrop-filter: blur(14px) saturate(1.1);
+        backdrop-filter: blur(14px) saturate(1.1);
+        transition:
+            border-color 0.28s,
+            box-shadow 0.28s,
+            transform 0.28s;
+    }
+
+    .shuoshuo-card:hover {
+        border-color: color-mix(in srgb, var(--shuoshuo-accent) 34%, transparent);
+        box-shadow: 0 16px 34px -24px color-mix(in srgb, var(--shuoshuo-accent) 28%, transparent);
+        transform: translateY(-2px);
+    }
+
+    .shuoshuo-card-inner {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        padding: 0.95rem;
+    }
+
+    .shuoshuo-card-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .shuoshuo-avatar {
+        flex-shrink: 0;
+        width: 2.9rem;
+        height: 2.9rem;
+        border: 1px solid color-mix(in srgb, var(--shuoshuo-border) 30%, transparent);
+        border-radius: 999px;
+        object-fit: cover;
+    }
+
+    .shuoshuo-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 0.12rem;
+        min-width: 0;
+    }
+
+    .shuoshuo-author {
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--shuoshuo-foreground);
+    }
+
+    .shuoshuo-date {
+        font-size: 0.9375rem;
+        color: color-mix(in srgb, var(--shuoshuo-foreground) 55%, transparent);
+    }
+
+    /* 正文：最多 15 行，超出部分用渐变遮罩淡出 */
+    .shuoshuo-text {
+        --shuoshuo-line: 1.75em;
+        --shuoshuo-lines: 15;
+        --shuoshuo-fade: linear-gradient(
+            to bottom,
+            #000 calc(var(--shuoshuo-line) * (var(--shuoshuo-lines) - 2)),
+            transparent calc(var(--shuoshuo-line) * (var(--shuoshuo-lines) - 2 / 3))
+        );
+        max-height: calc(var(--shuoshuo-line) * var(--shuoshuo-lines));
+        overflow: hidden;
+        font-size: 0.95rem;
+        line-height: 1.75;
+        color: color-mix(in srgb, var(--shuoshuo-foreground) 86%, transparent);
+        white-space: pre-wrap;
+        -webkit-mask-image: var(--shuoshuo-fade);
+        mask-image: var(--shuoshuo-fade);
+    }
+
+    .shuoshuo-inline-link {
+        color: var(--shuoshuo-accent);
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
+    }
+
+    /* ==========================================================================
+       媒体网格
+       ========================================================================== */
+    .shuoshuo-media-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+
+    .shuoshuo-media-grid[data-layout="pair"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .shuoshuo-media-grid[data-layout="triple"] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .shuoshuo-media-grid[data-layout="quad"],
+    .shuoshuo-media-grid[data-layout="lead-grid"] {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .shuoshuo-media-link {
+        display: block;
+        overflow: hidden;
+        aspect-ratio: 1;
+        border: 1px solid color-mix(in srgb, var(--shuoshuo-border) 18%, transparent);
+        border-radius: var(--shuoshuo-radius-sm);
+        cursor: zoom-in;
+    }
+
+    .shuoshuo-media-link[data-layout="single"],
+    .shuoshuo-media-link[data-layout="lead"] {
+        grid-column: 1 / -1;
+        aspect-ratio: 16 / 9;
+    }
+
+    .shuoshuo-media-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.35s;
+    }
+
+    .shuoshuo-media-link:hover .shuoshuo-media-image {
+        transform: scale(1.04);
+    }
+
+    /* ==========================================================================
+       外链卡片
+       ========================================================================== */
+    .shuoshuo-external-card {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        color: var(--shuoshuo-foreground);
+        text-decoration: none;
+        border: 1px solid var(--shuoshuo-surface-border);
+        border-radius: var(--shuoshuo-radius-sm);
+        background: var(--shuoshuo-surface-tint), var(--shuoshuo-surface-soft);
+        transition:
+            border-color 0.22s,
+            background-color 0.22s,
+            transform 0.22s,
+            box-shadow 0.22s;
+    }
+
+    .shuoshuo-external-card:hover {
+        border-color: color-mix(in srgb, var(--shuoshuo-accent) 18%, var(--shuoshuo-surface-border));
+        box-shadow: 0 12px 26px -22px color-mix(in srgb, var(--shuoshuo-accent) 18%, transparent);
+        transform: translateY(-1px);
+    }
+
+    .shuoshuo-external-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.35rem;
+        padding: 0.48rem 0.78rem;
+        font-size: 0.875rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--shuoshuo-surface-label);
+        opacity: 0.92;
+        border-bottom: 1px solid color-mix(in srgb, var(--shuoshuo-surface-border) 82%, transparent);
+    }
+
+    .shuoshuo-external-badge {
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .shuoshuo-external-main {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.72rem;
+        padding: 0.78rem;
+    }
+
+    .shuoshuo-external-icon {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 2.45rem;
+        height: 2.45rem;
+        font-size: 1.15rem;
+        color: var(--shuoshuo-accent);
+        background: color-mix(in srgb, var(--shuoshuo-accent) 10%, transparent);
+        border-radius: calc(var(--shuoshuo-radius-sm) - 0.1rem);
+    }
+
+    .shuoshuo-external-body {
+        display: flex;
+        flex-direction: column;
+        gap: 0.12rem;
+        min-width: 0;
+    }
+
+    .shuoshuo-external-title {
+        overflow: hidden;
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.3;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .shuoshuo-external-subtitle {
+        overflow: hidden;
+        font-size: 0.9375rem;
+        color: color-mix(in srgb, var(--shuoshuo-foreground) 55%, transparent);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .shuoshuo-external-arrow {
+        font-size: 0.95rem;
+        color: color-mix(in srgb, var(--shuoshuo-foreground) 38%, transparent);
+        transition:
+            color 0.22s,
+            transform 0.22s;
+    }
+
+    .shuoshuo-external-card:hover .shuoshuo-external-arrow {
+        color: var(--shuoshuo-accent);
+        transform: translate(1px, -1px);
+    }
+
+    /* ==========================================================================
+       音乐卡片（APlayer 主题覆盖）
+       ========================================================================== */
+    .shuoshuo-music-card {
+        min-height: 94px;
+        overflow: hidden;
+        border: 1px solid var(--shuoshuo-surface-border);
+        border-radius: var(--shuoshuo-radius-sm);
+        background: var(--shuoshuo-surface-tint), var(--shuoshuo-surface-soft);
+        box-shadow: 0 10px 24px -22px rgb(0 0 0 / 0.28);
+        transition:
+            border-color 0.24s,
+            box-shadow 0.24s,
+            background-color 0.24s;
+    }
+
+    .shuoshuo-music-card .aplayer {
+        margin: 0;
+        color: var(--shuoshuo-foreground);
+        font-family: inherit;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .shuoshuo-music-card .aplayer-body {
+        background: var(--shuoshuo-surface-tint), var(--shuoshuo-surface-soft);
+    }
+
+    .shuoshuo-music-card .aplayer.aplayer-withlrc .aplayer-body {
+        height: 92px;
+    }
+
+    .shuoshuo-music-card .aplayer-pic {
+        width: 80px !important;
+        height: 80px !important;
+        margin: 6px;
+        overflow: hidden;
+        border-radius: calc(var(--shuoshuo-radius-sm) - 0.08rem);
+        box-shadow: 0 8px 20px -16px rgb(0 0 0 / 0.42);
+    }
+
+    .shuoshuo-music-card .aplayer-info {
+        height: 92px !important;
+        margin-left: 92px !important;
+        padding: 10px 12px 8px 0;
+        border-bottom: 0 !important;
+    }
+
+    .shuoshuo-music-card .aplayer-music {
+        margin-bottom: 0.35rem;
+    }
+
+    .shuoshuo-music-card .aplayer-title {
+        font-weight: 700;
+        color: var(--shuoshuo-foreground);
+    }
+
+    .shuoshuo-music-card .aplayer-author,
+    .shuoshuo-music-card .aplayer-lrc p {
+        color: color-mix(in srgb, var(--shuoshuo-foreground) 58%, transparent) !important;
+    }
+
+    .shuoshuo-music-card .aplayer-lrc::before {
+        background: linear-gradient(
+            to bottom,
+            color-mix(in srgb, var(--shuoshuo-background) 82%, transparent),
+            transparent
+        ) !important;
+    }
+
+    .shuoshuo-music-card .aplayer-lrc::after {
+        background: linear-gradient(
+            to top,
+            color-mix(in srgb, var(--shuoshuo-background) 82%, transparent),
+            transparent
+        ) !important;
+    }
+
+    .shuoshuo-music-card .aplayer-controller .aplayer-bar-wrap {
+        margin: 0 0 0.4rem;
+        padding: 0;
+    }
+
+    .shuoshuo-music-card .aplayer-controller .aplayer-bar {
+        height: 4px;
+        background: color-mix(in srgb, var(--shuoshuo-foreground) 10%, transparent);
+    }
+
+    .shuoshuo-music-card .aplayer-controller .aplayer-played {
+        background: var(--shuoshuo-accent) !important;
+    }
+
+    .shuoshuo-music-card .aplayer-controller .aplayer-thumb {
+        background: var(--shuoshuo-accent) !important;
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--shuoshuo-accent) 16%, transparent);
+        transform: scale(0.85);
+    }
+
+    .shuoshuo-music-card .aplayer-time,
+    .shuoshuo-music-card .aplayer-icon {
+        color: color-mix(in srgb, var(--shuoshuo-foreground) 62%, transparent) !important;
+    }
+
+    .shuoshuo-music-card .aplayer-icon:hover path,
+    .shuoshuo-music-card .aplayer-icon:focus-visible path {
+        fill: var(--shuoshuo-accent) !important;
+    }
+
+    /* ==========================================================================
+       视频
+       ========================================================================== */
+    .shuoshuo-video-embed {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 16 / 9;
+        border: 1px solid color-mix(in srgb, var(--shuoshuo-border) 20%, transparent);
+        border-radius: var(--shuoshuo-radius-sm);
+        background: rgb(0 0 0 / 0.08);
+    }
+
+    .shuoshuo-video-embed iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+
+    /* ==========================================================================
+       底部：标签 + 操作按钮
+       ========================================================================== */
+    .shuoshuo-card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+
+    .shuoshuo-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+    }
+
+    .shuoshuo-card-actions {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .shuoshuo-action-button {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        padding: 0;
+        font-size: 0.95rem;
+        color: color-mix(in srgb, var(--shuoshuo-foreground) 58%, transparent);
+        background: var(--shuoshuo-card-bg);
+        border: 1px solid color-mix(in srgb, var(--shuoshuo-border) 16%, transparent);
+        border-radius: 999px;
+        cursor: pointer;
+        transition:
+            color 0.22s,
+            border-color 0.22s,
+            background-color 0.22s,
+            transform 0.22s,
+            box-shadow 0.22s;
+    }
+
+    .shuoshuo-action-button:hover,
+    .shuoshuo-action-button:focus-visible {
+        color: var(--shuoshuo-accent);
+        background: color-mix(in srgb, var(--shuoshuo-accent) 9%, transparent);
+        border-color: color-mix(in srgb, var(--shuoshuo-accent) 26%, transparent);
+        box-shadow: 0 8px 18px -16px color-mix(in srgb, var(--shuoshuo-accent) 40%, transparent);
+        transform: translateY(-1px);
+    }
+
+    .shuoshuo-action-button:focus-visible {
+        outline: 2px solid color-mix(in srgb, var(--shuoshuo-accent) 45%, transparent);
+        outline-offset: 2px;
+    }
+
+    .shuoshuo-pill {
+        display: inline-flex;
+        align-items: center;
+        min-width: 0;
+        padding: 0.15rem 0.55rem;
+        font-size: 0.8125rem;
+        line-height: 1.4;
+        color: color-mix(in srgb, var(--shuoshuo-foreground) 70%, transparent);
+        background: var(--shuoshuo-card-bg);
+        border: 1px solid color-mix(in srgb, var(--shuoshuo-border) 15%, transparent);
+        border-radius: 999px;
+        transition:
+            color 0.22s,
+            border-color 0.22s,
+            background-color 0.22s,
+            transform 0.22s,
+            box-shadow 0.22s;
+    }
+
+    .shuoshuo-pill:hover {
+        color: var(--shuoshuo-accent);
+        background: color-mix(in srgb, var(--shuoshuo-accent) 9%, transparent);
+        border-color: color-mix(in srgb, var(--shuoshuo-accent) 26%, transparent);
+        box-shadow: 0 8px 18px -16px color-mix(in srgb, var(--shuoshuo-accent) 40%, transparent);
+        transform: translateY(-1px);
+    }
+
+    .shuoshuo-pill-accent {
+        color: var(--shuoshuo-accent);
+        background: color-mix(in srgb, var(--shuoshuo-accent) 10%, transparent);
+        border-color: color-mix(in srgb, var(--shuoshuo-accent) 20%, transparent);
+    }
+
+    /* 鼠标跟随光晕 */
+    .card-glow-effect {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background: radial-gradient(
+            350px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+            color-mix(in oklab, var(--shuoshuo-accent) 8%, transparent) 0%,
+            color-mix(in oklab, var(--shuoshuo-accent) 4%, transparent) 30%,
+            color-mix(in oklab, var(--shuoshuo-accent) 0.8%, transparent) 60%,
+            transparent 80%
+        );
+        opacity: 0;
+        transition: opacity 0.3s;
+        will-change: opacity;
+    }
+
+    .shuoshuo-card:hover .card-glow-effect {
+        opacity: 1;
+    }
+
+    /* ==========================================================================
+       图片灯箱
+       ========================================================================== */
+    html.shuoshuo-lightbox-open {
+        overflow: hidden;
+    }
+
+    .shuoshuo-lightbox {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: transparent;
+        border: none;
+    }
+
+    .shuoshuo-lightbox::backdrop {
+        background-color: rgb(0 0 0 / 0.82);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+    }
+
+    .shuoshuo-lightbox-img {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: min(1600px, 92vw);
+        max-height: calc(100vh - 6rem);
+        max-height: calc(100dvh - 6rem);
+        margin: auto;
+        border-radius: 0.75rem;
+        box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.6);
+        animation: shuoshuo-lightbox-in 180ms ease-out;
+    }
+
+    @keyframes shuoshuo-lightbox-in {
+        from {
+            opacity: 0;
+            transform: scale(0.97);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .shuoshuo-lightbox-close,
+    .shuoshuo-lightbox-nav {
+        position: fixed;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+        color: #ffffff;
+        cursor: pointer;
+        background-color: rgb(255 255 255 / 0.12);
+        border: none;
+        border-radius: 999px;
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        transition: background-color 0.2s ease;
+    }
+
+    .shuoshuo-lightbox-close:hover,
+    .shuoshuo-lightbox-nav:hover {
+        background-color: rgb(255 255 255 / 0.26);
+    }
+
+    .shuoshuo-lightbox-close {
+        top: 1rem;
+        right: 1rem;
+    }
+
+    .shuoshuo-lightbox-nav {
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .shuoshuo-lightbox-prev {
+        left: 1rem;
+    }
+
+    .shuoshuo-lightbox-next {
+        right: 1rem;
+    }
+
+    .shuoshuo-lightbox-close svg,
+    .shuoshuo-lightbox-nav svg {
+        width: 1.375rem;
+        height: 1.375rem;
+        pointer-events: none;
+    }
+
+    .shuoshuo-lightbox-nav[hidden] {
+        display: none;
+    }
+
+    .shuoshuo-lightbox-counter {
+        position: absolute;
+        bottom: 1.25rem;
+        left: 50%;
+        margin: 0;
+        padding: 0.3rem 0.8rem;
+        font-size: 0.875rem;
+        color: #ffffff;
+        pointer-events: none;
+        background: rgb(0 0 0 / 0.6);
+        border-radius: 999px;
+        transform: translateX(-50%);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+    }
+
+    .shuoshuo-lightbox-counter:empty {
+        display: none;
+    }
+
+    /* 引用插入评论框后闪一下，提示用户已经填入 */
+    .shuoshuo-quote-flash {
+        animation: shuoshuo-quote-flash 1.2s ease-out;
+    }
+
+    @keyframes shuoshuo-quote-flash {
+        0%,
+        100% {
+            box-shadow: none;
+        }
+        30% {
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--shuoshuo-accent) 45%, transparent);
+        }
+    }
+
+    /* ==========================================================================
+       降级：用户开启「减少动态效果」
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+        .shuoshuo-media-image,
+        .shuoshuo-card,
+        .shuoshuo-external-card,
+        .card-glow-effect {
+            transition: none;
+        }
+
+        .shuoshuo-skeleton-card,
+        .shuoshuo-skeleton-avatar::after,
+        .shuoshuo-skeleton-line::after,
+        .shuoshuo-skeleton-media::after,
+        .shuoshuo-feed-item-reveal,
+        .shuoshuo-lightbox-img {
+            animation: none;
+        }
+
+        .shuoshuo-skeleton-card,
+        .shuoshuo-feed-list[data-reveal] .shuoshuo-feed-item-reveal {
+            opacity: 1;
+        }
+    }
+</style>

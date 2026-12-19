@@ -1,0 +1,245 @@
+---
+import Layout from "../../layouts/BlogPage.astro";
+import Comment from "../../components/Comment.astro";
+import ShuoshuoFeed from "../../components/shuoshuo/ShuoshuoFeed.astro";
+import { SHUOSHUO_CONFIG } from "../../components/shuoshuo/config";
+
+const echoHome = new URL(SHUOSHUO_CONFIG.detailBase).origin;
+---
+
+<Layout
+    title="日常说说"
+    description="LineXic 的日常说说，记录碎碎念、生活片段与随手拍。"
+    showTitle={false}
+>
+    <!-- 页面头部：极光光斑 + 渐变标题 + 徽章 -->
+    <section class="shuoshuo-hero">
+        <div class="shuoshuo-hero-orb shuoshuo-hero-orb-1" aria-hidden="true"></div>
+        <div class="shuoshuo-hero-orb shuoshuo-hero-orb-2" aria-hidden="true"></div>
+        <div class="shuoshuo-hero-orb shuoshuo-hero-orb-3" aria-hidden="true"></div>
+        <div class="shuoshuo-hero-body">
+            <h1 class="shuoshuo-hero-title">
+                <span class="shuoshuo-hero-glow">日常说说</span>
+            </h1>
+            <p class="shuoshuo-hero-desc">朝暮之间，碎碎念是藏进日子的花火。</p>
+            <div class="shuoshuo-hero-badges">
+                <span class="shuoshuo-hero-badge">最近 {SHUOSHUO_CONFIG.fetchLimit} 条</span>
+                <a class="shuoshuo-hero-badge shuoshuo-hero-link" href={echoHome} target="_blank" rel="noopener">
+                    说说摘录
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M7 17 17 7"></path>
+                        <path d="M9 7h8v8"></path>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <ShuoshuoFeed />
+
+    <p class="shuoshuo-foot">
+        共 <span data-shuoshuo-count>--</span> 条说说，数据来自
+        <a href={echoHome} target="_blank" rel="noopener">Echo</a>
+    </p>
+
+    <section id="shuoshuo-comment" class="shuoshuo-comment">
+        <h3 class="shuoshuo-comment-title">留言</h3>
+        <Comment />
+    </section>
+</Layout>
+
+<style>
+    .shuoshuo-hero {
+        --hero-accent: var(--color-accent-500, oklch(76.9% 0.188 70.08));
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 2rem;
+        padding: 2rem 1.75rem;
+        border: 1px solid color-mix(in srgb, var(--hero-accent) 18%, transparent);
+        border-radius: 1.5rem;
+        background:
+            linear-gradient(135deg, color-mix(in srgb, var(--hero-accent) 10%, transparent), transparent 48%),
+            color-mix(in srgb, rgb(255 255 255) 82%, transparent);
+        box-shadow: 0 2px 20px -6px color-mix(in srgb, var(--hero-accent) 8%, transparent);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .shuoshuo-hero {
+            --hero-accent: var(--color-accent-400, oklch(82.8% 0.189 84.429));
+            background:
+                linear-gradient(135deg, color-mix(in srgb, var(--hero-accent) 10%, transparent), transparent 48%),
+                color-mix(in srgb, oklch(13% 0.028 261.692) 78%, transparent);
+            border-color: color-mix(in srgb, var(--hero-accent) 22%, transparent);
+        }
+    }
+
+    @media (min-width: 48rem) {
+        .shuoshuo-hero {
+            padding: 2.5rem 2.25rem;
+        }
+    }
+
+    .shuoshuo-hero-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(60px);
+        pointer-events: none;
+    }
+
+    .shuoshuo-hero-orb-1 {
+        top: -30%;
+        left: -10%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, color-mix(in srgb, var(--hero-accent) 25%, transparent), transparent 70%);
+        animation: hero-orb-drift-1 7s ease-in-out infinite alternate;
+    }
+
+    .shuoshuo-hero-orb-2 {
+        top: 10%;
+        right: -5%;
+        width: 250px;
+        height: 250px;
+        background: radial-gradient(circle, color-mix(in srgb, var(--hero-accent) 18%, transparent), transparent 70%);
+        animation: hero-orb-drift-2 9s ease-in-out infinite alternate;
+    }
+
+    .shuoshuo-hero-orb-3 {
+        bottom: -20%;
+        left: 40%;
+        width: 200px;
+        height: 200px;
+        background: radial-gradient(circle, color-mix(in srgb, var(--hero-accent) 12%, transparent), transparent 70%);
+        animation: hero-orb-drift-3 11s ease-in-out infinite alternate;
+    }
+
+    @keyframes hero-orb-drift-1 {
+        to {
+            transform: translate(24px, -18px) scale(1.08);
+        }
+    }
+
+    @keyframes hero-orb-drift-2 {
+        to {
+            transform: translate(-20px, 16px) scale(1.05);
+        }
+    }
+
+    @keyframes hero-orb-drift-3 {
+        to {
+            transform: translate(18px, 20px) scale(0.92);
+        }
+    }
+
+    .shuoshuo-hero-body {
+        position: relative;
+        z-index: 10;
+    }
+
+    .shuoshuo-hero-title {
+        margin: 0;
+        font-size: 1.875rem;
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+    }
+
+    @media (min-width: 40rem) {
+        .shuoshuo-hero-title {
+            font-size: 2.25rem;
+        }
+    }
+
+    .shuoshuo-hero-glow {
+        color: inherit;
+    }
+
+    .shuoshuo-hero-desc {
+        max-width: 42rem;
+        margin: 0.75rem 0 0;
+        font-style: italic;
+        color: color-mix(in srgb, currentColor 70%, transparent);
+    }
+
+    .shuoshuo-hero-badges {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .shuoshuo-hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.3rem 0.85rem;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--hero-accent);
+        text-decoration: none;
+        background: color-mix(in srgb, var(--hero-accent) 8%, transparent);
+        border: 1px solid color-mix(in srgb, var(--hero-accent) 15%, transparent);
+        border-radius: 999px;
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+    }
+
+    .shuoshuo-hero-badge svg {
+        width: 0.9em;
+        height: 0.9em;
+    }
+
+    .shuoshuo-hero-link {
+        transition:
+            background-color 0.16s,
+            border-color 0.16s,
+            transform 0.16s;
+    }
+
+    .shuoshuo-hero-link:hover,
+    .shuoshuo-hero-link:focus-visible {
+        background: color-mix(in srgb, var(--hero-accent) 13%, transparent);
+        border-color: color-mix(in srgb, var(--hero-accent) 34%, transparent);
+        outline: none;
+        transform: translateY(-1px);
+    }
+
+    .shuoshuo-foot {
+        margin: 1.5rem 0 0;
+        font-size: 0.875rem;
+        text-align: center;
+        color: color-mix(in srgb, currentColor 55%, transparent);
+    }
+
+    .shuoshuo-foot a {
+        color: color-mix(in srgb, var(--color-accent-600, #d97706) 100%, transparent);
+        text-decoration: none;
+        border-bottom: 1px dashed color-mix(in srgb, var(--color-accent-600, #d97706) 45%, transparent);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .shuoshuo-foot a {
+            color: var(--color-accent-400, #fbbf24);
+            border-bottom-color: color-mix(in srgb, var(--color-accent-400, #fbbf24) 45%, transparent);
+        }
+    }
+
+    .shuoshuo-comment {
+        margin-top: 2.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px dashed color-mix(in srgb, currentColor 18%, transparent);
+    }
+
+    .shuoshuo-comment-title {
+        margin: 0 0 1rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .shuoshuo-hero-orb {
+            animation: none;
+        }
+    }
+</style>

@@ -8,9 +8,11 @@ import Container from "../components/Container.astro";
 type Props = {
 	title: string
 	description?: string
+	/** 为 false 时不渲染默认的 <h2> 标题（页面自己提供了 hero 时使用） */
+	showTitle?: boolean
 };
 
-const { title, description = "" } = Astro.props;
+const { title, description = "", showTitle = true } = Astro.props;
 ---
 
 <BaseLayout>
@@ -19,8 +21,8 @@ const { title, description = "" } = Astro.props;
 	<Container defaultPadding={true}>
 		<div class="mb-8">
 			<article class="text-black dark:text-white">
-				<h2 class="text-3xl font-bold leading-normal">{title}</h2>
-				<div class="mt-6">
+				{showTitle && <h2 class="text-3xl font-bold leading-normal">{title}</h2>}
+				<div class={showTitle ? "mt-6" : ""}>
 					<slot />
 				</div>
 			</article>
