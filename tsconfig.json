@@ -3,6 +3,7 @@
   "compilerOptions": {
     "strictNullChecks": true,
     "esModuleInterop": true,
+    "allowArbitraryExtensions": true,
     "paths": {
       "@/*": ["./src/*"],
       "*": ["./*"]
