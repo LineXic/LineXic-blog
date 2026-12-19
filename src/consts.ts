@@ -33,6 +33,7 @@ export const SITE_MENU: { title: string, href: string, target: string }[] = [
     { title: "归档", href: `${BASE_URL}page/archive/`, target: "" },
     { title: "留言", href: `${BASE_URL}page/guestbook/`, target: "" },
     { title: "关于", href: `${BASE_URL}page/about/`, target: "" },
+    { title: "说说", href: `${BASE_URL}page/shuoshuo/`, target: "" },
 ]
 
 // 网站横幅背景图片（明亮主题）
