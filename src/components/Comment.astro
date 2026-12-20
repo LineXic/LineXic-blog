@@ -5,6 +5,15 @@
     const commentsContainer = document.getElementById("tcomment");
     if (!commentsContainer) return;
 
+    if (window.twikoo) {
+      twikoo.init({
+        envId: "https://talk.linexic.top/.netlify/functions/twikoo",
+        el: "#tcomment",
+        lang: "zh-CN",
+      });
+      return;
+    }
+
     const script = document.createElement("script");
     script.src =
       "https://cdn.linexic.top/npm/twikoo@1.7.16/dist/twikoo.min.js";
@@ -16,6 +25,10 @@
         el: "#tcomment",
         lang: "zh-CN",
       });
+    };
+
+    script.onerror = () => {
+      commentsContainer.textContent = "评论区加载失败，请刷新页面重试。";
     };
 
     document.body.appendChild(script);

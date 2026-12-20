@@ -772,8 +772,10 @@ const skeletons = [
         font-size: 0.8125rem;
         line-height: 1.4;
         color: color-mix(in srgb, var(--shuoshuo-foreground) 70%, transparent);
-        background: var(--shuoshuo-card-bg);
-        border: 1px solid color-mix(in srgb, var(--shuoshuo-border) 15%, transparent);
+        /* 标签胶囊对齐参考站计算值：浅色 muted 20% 浅底 + 蓝边框 15%；
+           深色见下方 media（蓝灰半透明底 + #2264e3 边框 15%） */
+        background: color-mix(in srgb, #bbc789 20%, transparent);
+        border: 1px solid color-mix(in srgb, #7cadff 15%, transparent);
         border-radius: 999px;
         transition:
             color 0.22s,
@@ -789,6 +791,13 @@ const skeletons = [
         border-color: color-mix(in srgb, var(--shuoshuo-accent) 26%, transparent);
         box-shadow: 0 8px 18px -16px color-mix(in srgb, var(--shuoshuo-accent) 40%, transparent);
         transform: translateY(-1px);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .shuoshuo-pill {
+            background: color-mix(in srgb, #212f3f 50%, transparent);
+            border-color: color-mix(in srgb, #2264e3 15%, transparent);
+        }
     }
 
     .shuoshuo-pill-accent {
@@ -957,9 +966,11 @@ const skeletons = [
             box-shadow: none;
         }
         30% {
-            box-shadow: 0 0 0 3px color-mix(in srgb, var(--shuoshuo-accent) 45%, transparent);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--shuoshuo-accent, #008fec) 45%, transparent);
         }
     }
+
+
 
     /* ==========================================================================
        降级：用户开启「减少动态效果」

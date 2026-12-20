@@ -301,12 +301,17 @@ function getVideos(raw: UnknownRecord): VideoFile[] {
 }
 
 function getTags(raw: UnknownRecord): string[] {
-    const tags = raw.tags;
-    if (!Array.isArray(tags)) return [];
-    return tags
-        .map((tag) => (typeof tag === "string" ? tag : String((tag as UnknownRecord | null)?.name ?? "")))
-        .map((tag) => tag.trim())
-        .filter(Boolean);
+    // Ech0 接口：tags 为 Tag 对象数组 [{ id, name, usage_count }]，无标签时字段省略；
+    // 兼容 echo_tags 关联表形状 [{ tag: { name } }] 与纯字符串数组。
+    const source = Array.isArray(raw.tags) ? raw.tags : raw.echo_tags;
+    if (!Array.isArray(source)) return [];
+    const names = source.map((tag) => {
+        if (typeof tag === "string") return tag;
+        const record = tag as UnknownRecord | null;
+        const nested = record?.tag as UnknownRecord | null | undefined;
+        return String(record?.name ?? nested?.name ?? "");
+    });
+    return [...new Set(names.map((tag) => tag.trim().replace(/^#+/, "").trim()).filter(Boolean))];
 }
 
 function formatDate(timestamp: number): string {
@@ -895,11 +900,13 @@ function initLightbox(dialog: HTMLDialogElement): Lightbox {
  * 7. 引用到评论区（Twikoo）
  * ------------------------------------------------------------------ */
 
+// 注意：Twikoo 挂载后会把 #tcomment 容器替换成它自己的 #twikoo 根节点，
+// 所以选择器不能只写 #tcomment，要同时覆盖 #twikoo / .twikoo
 const COMMENT_EDITOR_SELECTORS = [
+    "#twikoo .tk-input textarea",
+    ".shuoshuo-comment .tk-input textarea",
     "#tcomment textarea",
-    "#tcomment .tk-input textarea",
-    "#tcomment .el-textarea__inner",
-    "#tcomment [contenteditable='true']",
+    ".shuoshuo-comment [contenteditable='true']",
 ];
 
 /** Twikoo 是懒加载的，这里轮询等待评论输入框出现 */
@@ -916,36 +923,54 @@ async function waitForCommentEditor(timeout = 5000): Promise<HTMLElement | null>
 }
 
 function scrollToComments(): void {
-    const target = document.getElementById("tcomment") ?? document.getElementById("shuoshuo-comment");
+    const target =
+        document.getElementById("shuoshuo-comment") ??
+        document.getElementById("twikoo") ??
+        document.getElementById("tcomment");
     target?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 async function quoteToComment(talk: Talk): Promise<void> {
     const text = quoteText(talk);
-    const editor = await waitForCommentEditor();
+    // 先平滑滚动到评论区，再等 Twikoo 输入框（懒加载）出现并插入引用
     scrollToComments();
+    const editor = await waitForCommentEditor(8000);
 
-    if (!editor) return;
+    if (!editor) {
+        return;
+    }
 
     if (editor instanceof HTMLTextAreaElement) {
-        const start = editor.selectionStart ?? editor.value.length;
-        const end = editor.selectionEnd ?? start;
-        editor.value = `${editor.value.slice(0, start)}${text}${editor.value.slice(end)}`;
-        const caret = start + text.length;
-        editor.focus();
+        if (editor.value.includes(detailUrl(talk))) {
+            editor.focus({ preventScroll: true });
+            return;
+        }
+        // 输入框未聚焦时 selectionStart 为 0，直接插会把引用塞到已有内容前面；
+        // 这种情况改为追加到末尾（已有内容与引用之间补空行）
+        const focused = document.activeElement === editor;
+        const start = focused ? (editor.selectionStart ?? editor.value.length) : editor.value.length;
+        const end = focused ? (editor.selectionEnd ?? start) : start;
+        let insert = text;
+        if (!focused && editor.value.trim()) {
+            insert = `${editor.value.endsWith("\n\n") ? "" : editor.value.endsWith("\n") ? "\n" : "\n\n"}${text}`;
+        }
+        editor.value = `${editor.value.slice(0, start)}${insert}${editor.value.slice(end)}`;
+        const caret = start + insert.length;
+        editor.focus({ preventScroll: true });
         editor.setSelectionRange(caret, caret);
         // Twikoo 用 Vue 绑定输入框，需要派发 input 事件才能同步到内部状态
         editor.dispatchEvent(new Event("input", { bubbles: true }));
     } else {
         // 非 textarea 的编辑器（contenteditable）直接追加文本
         editor.textContent = `${editor.textContent ?? ""}${text}`;
-        editor.focus();
+        editor.focus({ preventScroll: true });
         editor.dispatchEvent(new Event("input", { bubbles: true }));
     }
 
-    editor.closest(".tk-input")?.classList.add("shuoshuo-quote-flash");
+    const flashTarget = editor.closest(".tk-input") ?? editor;
+    flashTarget.classList.add("shuoshuo-quote-flash");
     window.setTimeout(() => {
-        editor.closest(".tk-input")?.classList.remove("shuoshuo-quote-flash");
+        flashTarget.classList.remove("shuoshuo-quote-flash");
     }, 1200);
 }
 

@@ -245,3 +245,51 @@ const echoHome = new URL(SHUOSHUO_CONFIG.detailBase).origin;
         }
     }
 </style>
+
+<style is:global>
+    /* 说说页评论区引用框：点评论图标插入的引用（> 正文 + 查看原说说）
+       Twikoo 运行时注入同 DOM、无 Astro 作用域属性，故用 is:global 并限定在 .shuoshuo-comment 内，
+       不影响全站文章评论。 */
+    .shuoshuo-comment .twikoo .tk-content blockquote,
+    .shuoshuo-comment .twikoo .tk-preview-container blockquote {
+        margin: 0.75rem 0;
+        padding: 1rem 1.25rem;
+        border: 1.5px dashed color-mix(in srgb, currentColor 32%, transparent);
+        border-radius: 1rem;
+        background: color-mix(in srgb, var(--color-accent-500, #f59e0b) 5%, transparent);
+        color: inherit;
+        font-style: normal;
+        line-height: 1.8;
+    }
+
+    .shuoshuo-comment .twikoo .tk-content blockquote p,
+    .shuoshuo-comment .twikoo .tk-preview-container blockquote p {
+        margin: 0.35rem 0;
+    }
+
+    .shuoshuo-comment .twikoo .tk-content blockquote a,
+    .shuoshuo-comment .twikoo .tk-preview-container blockquote a {
+        color: var(--color-accent-600, #d97706);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .shuoshuo-comment .twikoo .tk-content blockquote a:hover,
+    .shuoshuo-comment .twikoo .tk-preview-container blockquote a:hover {
+        text-decoration: underline;
+    }
+
+    /* 深色与参考页对齐：深蓝黑半透明底 + 蓝灰虚线 + #008fec 链接 */
+    @media (prefers-color-scheme: dark) {
+        .shuoshuo-comment .twikoo .tk-content blockquote,
+        .shuoshuo-comment .twikoo .tk-preview-container blockquote {
+            border-color: color-mix(in srgb, #8aa0b8 55%, transparent);
+            background: color-mix(in srgb, #10131a 55%, transparent);
+        }
+
+        .shuoshuo-comment .twikoo .tk-content blockquote a,
+        .shuoshuo-comment .twikoo .tk-preview-container blockquote a {
+            color: #008fec;
+        }
+    }
+</style>
