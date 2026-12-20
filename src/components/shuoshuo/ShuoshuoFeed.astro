@@ -87,14 +87,27 @@ const skeletons = [
         --shuoshuo-surface-label: color-mix(in srgb, var(--shuoshuo-foreground) 84%, transparent);
     }
 
+    /* 深色模式：对齐参考页 blog.liushen.fun/shuoshuo/ 的深色观感
+       （深蓝黑底、近白正文、蓝色强调与边框、蓝灰半透明卡片底），
+       浅色变量保持不变。次要文字/标签/链接色均由这些变量按原比例派生。 */
     @media (prefers-color-scheme: dark) {
         .shuoshuo-feed,
         .shuoshuo-lightbox {
-            --shuoshuo-accent: var(--color-accent-400, oklch(82.8% 0.189 84.429));
-            --shuoshuo-foreground: #e5e7eb;
-            --shuoshuo-background: oklch(13% 0.028 261.692);
-            --shuoshuo-border: #374151;
-            --shuoshuo-card-bg: #111827;
+            --shuoshuo-accent: #008fec;
+            --shuoshuo-foreground: #f6f7f8;
+            --shuoshuo-background: #10131a;
+            --shuoshuo-border: #2264e3;
+            --shuoshuo-card-bg: color-mix(in srgb, #212f3f 50%, transparent);
+        }
+
+        /* 卡片：深蓝黑半透明底 + 蓝色细边框，阴影压暗 */
+        .shuoshuo-card,
+        .shuoshuo-skeleton-card {
+            box-shadow: 0 10px 30px -24px rgb(0 0 0 / 0.55);
+        }
+
+        .shuoshuo-card:hover {
+            box-shadow: 0 16px 34px -24px color-mix(in srgb, var(--shuoshuo-accent) 38%, transparent);
         }
     }
 
@@ -675,6 +688,21 @@ const skeletons = [
         width: 100%;
         height: 100%;
         border: 0;
+    }
+
+    /* Ech0 视频直链附件：原生播放器，按视频自身比例显示 */
+    .shuoshuo-video-file {
+        overflow: hidden;
+        border: 1px solid color-mix(in srgb, var(--shuoshuo-border) 20%, transparent);
+        border-radius: var(--shuoshuo-radius-sm);
+        background: #000;
+    }
+
+    .shuoshuo-video-file video {
+        display: block;
+        width: 100%;
+        max-height: 32rem;
+        background: #000;
     }
 
     /* ==========================================================================

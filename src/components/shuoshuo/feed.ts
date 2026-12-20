@@ -28,6 +28,11 @@ interface LinkPreview {
     icon: IconName;
 }
 
+interface VideoFile {
+    url: string;
+    type: string;
+}
+
 interface MusicInfo {
     server: string;
     id: string;
@@ -44,6 +49,7 @@ interface Talk {
     isoText: string;
     tags: string[];
     images: string[];
+    videos: VideoFile[];
     extensionType: string;
     linkPreview: LinkPreview | null;
     musicInfo: MusicInfo | null;
@@ -264,6 +270,36 @@ function getImages(raw: UnknownRecord): string[] {
         .filter(Boolean);
 }
 
+/**
+ * Ech0 视频附件：echo_files[].file.category === "video"
+ * （或 content_type 为 video/*），file.url 为视频直链。
+ * 另外兼容 extension VIDEO 的 payload.url 直接指向 mp4/webm 等文件的情况。
+ */
+function getVideos(raw: UnknownRecord): VideoFile[] {
+    const videos: VideoFile[] = [];
+    const seen = new Set<string>();
+    const push = (url: string, type: string) => {
+        if (!url || seen.has(url)) return;
+        seen.add(url);
+        videos.push({ url, type });
+    };
+
+    for (const file of getEchoFiles(raw)) {
+        const category = String(file.category ?? "").toLowerCase();
+        const contentType = String(file.content_type ?? "").toLowerCase();
+        if (category === "video" || contentType.startsWith("video/")) {
+            push(safeHttpUrl(file.url), contentType.startsWith("video/") ? contentType : "");
+        }
+    }
+
+    if (getExtensionType(raw) === "VIDEO") {
+        const payload = getExtensionPayload(raw);
+        const url = safeHttpUrl(payload.url);
+        if (/\.(mp4|webm|ogg|ogv|mov|m4v)(\?|#|$)/i.test(url)) push(url, "");
+    }
+    return videos;
+}
+
 function getTags(raw: UnknownRecord): string[] {
     const tags = raw.tags;
     if (!Array.isArray(tags)) return [];
@@ -313,7 +349,7 @@ function deriveIcons(raw: UnknownRecord): IconName[] {
 
     const icons: IconName[] = [];
     if (images.length || hasImageMarkdown) icons.push("image");
-    if (extensionType === "VIDEO") icons.push("video");
+    if (extensionType === "VIDEO" || getVideos(raw).length) icons.push("video");
     if (extensionType === "MUSIC") icons.push("music");
     if (extensionType === "WEBSITE" || hasLinkMarkdown) icons.push("link");
     if (extensionType === "GITHUBPROJ") icons.push("link");
@@ -436,6 +472,7 @@ function normalizeTalk(raw: UnknownRecord, author: string, avatar: string): Talk
         isoText: toIsoString(createdAt),
         tags: getTags(raw),
         images: getImages(raw),
+        videos: getVideos(raw),
         extensionType,
         linkPreview: getLinkPreview(raw),
         musicInfo: getMusicInfo(raw),
@@ -589,6 +626,20 @@ function renderVideo(url: string): HTMLElement {
     return wrapper;
 }
 
+/** Ech0 视频直链附件：原生 <video> 内嵌播放 */
+function renderVideoFile(video: VideoFile): HTMLElement {
+    const wrapper = el("div", "shuoshuo-video-file");
+    const player = document.createElement("video");
+    player.controls = true;
+    player.preload = "metadata";
+    player.playsInline = true;
+    player.src = video.url;
+    if (video.type) player.setAttribute("type", video.type);
+    player.setAttribute("aria-label", "说说中的视频");
+    wrapper.append(player);
+    return wrapper;
+}
+
 function renderCard(talk: Talk): HTMLElement {
     const card = el("article", "shuoshuo-card card-glow");
     card.dataset.shuoshuoCard = talk.id;
@@ -640,7 +691,8 @@ function renderCard(talk: Talk): HTMLElement {
         if (music) inner.append(music);
     }
 
-    // 视频
+    // 视频：Ech0 直链附件用原生播放器；B站 / YouTube 扩展保留 iframe 嵌入
+    talk.videos.forEach((video) => inner.append(renderVideoFile(video)));
     if (talk.extensionType === "VIDEO" && talk.videoEmbedUrl) {
         inner.append(renderVideo(talk.videoEmbedUrl));
     }
@@ -651,6 +703,9 @@ function renderCard(talk: Talk): HTMLElement {
     const actions = el("div", "shuoshuo-card-actions");
 
     talk.tags.forEach((tag) => tags.append(renderPill(`# ${tag}`)));
+    if (!talk.tags.length && !talk.extensionType && talk.videos.length) {
+        tags.append(renderPill("视频", "accent"));
+    }
     if (!talk.tags.length && talk.extensionType) {
         const label: Record<string, string> = {
             WEBSITE: "网站",

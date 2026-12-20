@@ -63,13 +63,15 @@ const echoHome = new URL(SHUOSHUO_CONFIG.detailBase).origin;
         box-shadow: 0 2px 20px -6px color-mix(in srgb, var(--hero-accent) 8%, transparent);
     }
 
+    /* 深色模式与参考页 blog.liushen.fun/shuoshuo/ 对齐：深蓝黑底 + 蓝色强调 */
     @media (prefers-color-scheme: dark) {
         .shuoshuo-hero {
-            --hero-accent: var(--color-accent-400, oklch(82.8% 0.189 84.429));
+            --hero-accent: #008fec;
             background:
                 linear-gradient(135deg, color-mix(in srgb, var(--hero-accent) 10%, transparent), transparent 48%),
-                color-mix(in srgb, oklch(13% 0.028 261.692) 78%, transparent);
-            border-color: color-mix(in srgb, var(--hero-accent) 22%, transparent);
+                color-mix(in srgb, #10131a 78%, transparent);
+            border-color: color-mix(in srgb, #2264e3 34%, transparent);
+            box-shadow: 0 10px 30px -24px rgb(0 0 0 / 0.55);
         }
     }
 
@@ -220,8 +222,8 @@ const echoHome = new URL(SHUOSHUO_CONFIG.detailBase).origin;
 
     @media (prefers-color-scheme: dark) {
         .shuoshuo-foot a {
-            color: var(--color-accent-400, #fbbf24);
-            border-bottom-color: color-mix(in srgb, var(--color-accent-400, #fbbf24) 45%, transparent);
+            color: #008fec;
+            border-bottom-color: color-mix(in srgb, #008fec 45%, transparent);
         }
     }
 
