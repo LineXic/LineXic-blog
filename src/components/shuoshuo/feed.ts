@@ -491,14 +491,36 @@ function detailUrl(talk: Talk): string {
     return `${CONFIG.detailBase}${encodeURIComponent(talk.id)}`;
 }
 
-/** 生成引用块，格式与常见 Markdown 引用一致 */
+/**
+ * 生成引用块，格式与常见 Markdown 引用一致。
+ * 带附件时一并引用：图片用 Markdown 图片语法直接显示（最多 3 张，
+ * 正文里已有的不重复），视频直链 Twikoo 无法内嵌播放，
+ * 用可点击的「▶ 观看视频」链接代替（最多 3 个）。
+ */
 function quoteText(talk: Talk): string {
-    const quoted = talk.content
+    const lines = talk.content
         .trim()
         .split("\n")
-        .map((line) => `> ${line}`)
-        .join("\n");
-    return `${quoted}\n> [查看原说说](${detailUrl(talk)})\n\n`;
+        .filter((line, index, all) => line.trim() || index < all.length - 1)
+        .map((line) => `> ${line}`);
+
+    const images = talk.images.filter((url) => url && !talk.content.includes(url));
+    for (const url of images.slice(0, 3)) {
+        lines.push(`> ![说说配图](<${url}>)`);
+    }
+    if (images.length > 3) {
+        lines.push(`> （还有 ${images.length - 3} 张图片，见原说说）`);
+    }
+
+    for (const video of talk.videos.slice(0, 3)) {
+        lines.push(`> [▶ 观看视频](<${video.url}>)`);
+    }
+    if (talk.videos.length > 3) {
+        lines.push(`> （还有 ${talk.videos.length - 3} 个视频，见原说说）`);
+    }
+
+    lines.push(`> [查看原说说](${detailUrl(talk)})`);
+    return `${lines.join("\n")}\n\n`;
 }
 
 /* ------------------------------------------------------------------ *
@@ -930,6 +952,36 @@ function scrollToComments(): void {
     target?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+/**
+ * 去掉输入框里已有的说说引用块（连续的 `>` 行且含「查看原说说」链接），
+ * 保留用户自己输入的文字。连点多条说说时只保留最新一条引用，不堆叠；
+ * 用户手写的普通引用（没有「查看原说说」）不受影响。
+ */
+function stripExistingQuotes(value: string): string {
+    const lines = value.split("\n");
+    const kept: string[] = [];
+    let index = 0;
+    while (index < lines.length) {
+        if (/^>\s?/.test(lines[index])) {
+            let end = index;
+            while (end < lines.length && /^>\s?/.test(lines[end])) end += 1;
+            const block = lines.slice(index, end).join("\n");
+            if (block.includes("[查看原说说](")) {
+                index = end;
+                // 连同引用块后面跟着的空行一起去掉
+                while (index < lines.length && !lines[index].trim()) index += 1;
+                continue;
+            }
+            kept.push(...lines.slice(index, end));
+            index = end;
+        } else {
+            kept.push(lines[index]);
+            index += 1;
+        }
+    }
+    return kept.join("\n").replace(/^\n+/, "");
+}
+
 async function quoteToComment(talk: Talk): Promise<void> {
     const text = quoteText(talk);
     // 先平滑滚动到评论区，再等 Twikoo 输入框（懒加载）出现并插入引用
@@ -941,28 +993,18 @@ async function quoteToComment(talk: Talk): Promise<void> {
     }
 
     if (editor instanceof HTMLTextAreaElement) {
-        if (editor.value.includes(detailUrl(talk))) {
-            editor.focus({ preventScroll: true });
-            return;
-        }
-        // 输入框未聚焦时 selectionStart 为 0，直接插会把引用塞到已有内容前面；
-        // 这种情况改为追加到末尾（已有内容与引用之间补空行）
-        const focused = document.activeElement === editor;
-        const start = focused ? (editor.selectionStart ?? editor.value.length) : editor.value.length;
-        const end = focused ? (editor.selectionEnd ?? start) : start;
-        let insert = text;
-        if (!focused && editor.value.trim()) {
-            insert = `${editor.value.endsWith("\n\n") ? "" : editor.value.endsWith("\n") ? "\n" : "\n\n"}${text}`;
-        }
-        editor.value = `${editor.value.slice(0, start)}${insert}${editor.value.slice(end)}`;
-        const caret = start + insert.length;
+        // 新引用替换旧引用：先剥掉已有引用块，用户自己写的内容保留在引用下方
+        const rest = stripExistingQuotes(editor.value);
+        editor.value = rest.trim() ? `${text}${rest}` : text;
+        const caret = text.length;
         editor.focus({ preventScroll: true });
         editor.setSelectionRange(caret, caret);
         // Twikoo 用 Vue 绑定输入框，需要派发 input 事件才能同步到内部状态
         editor.dispatchEvent(new Event("input", { bubbles: true }));
     } else {
-        // 非 textarea 的编辑器（contenteditable）直接追加文本
-        editor.textContent = `${editor.textContent ?? ""}${text}`;
+        // 非 textarea 的编辑器（contenteditable）同样替换旧引用
+        const rest = stripExistingQuotes(editor.textContent ?? "");
+        editor.textContent = rest.trim() ? `${text}${rest}` : text;
         editor.focus({ preventScroll: true });
         editor.dispatchEvent(new Event("input", { bubbles: true }));
     }

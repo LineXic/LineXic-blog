@@ -13,7 +13,7 @@ export const SHUOSHUO_CONFIG = {
     /** 前端展示的说说条数上限 */
     fetchLimit: 30,
     /** 本地缓存（localStorage）键名与有效期 */
-    cacheKey: "linexic-shuoshuo-cache-v1",
+    cacheKey: "linexic-shuoshuo-cache-v2",
     cacheDuration: 30 * 60 * 1000,
     /** Meting 音乐接口（仅当说说带 MUSIC 类型扩展时才会用到） */
     metingApi:

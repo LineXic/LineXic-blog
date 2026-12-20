@@ -279,6 +279,19 @@ const echoHome = new URL(SHUOSHUO_CONFIG.detailBase).origin;
         text-decoration: underline;
     }
 
+    /* 引用块里的说说配图：限宽限高、圆角，深浅色通用 */
+    .shuoshuo-comment .twikoo .tk-content blockquote img,
+    .shuoshuo-comment .twikoo .tk-preview-container blockquote img {
+        display: block;
+        max-width: min(100%, 20rem);
+        max-height: 16rem;
+        width: auto;
+        height: auto;
+        margin: 0.5rem 0;
+        border-radius: 0.75rem;
+        object-fit: cover;
+    }
+
     /* 深色与参考页对齐：深蓝黑半透明底 + 蓝灰虚线 + #008fec 链接 */
     @media (prefers-color-scheme: dark) {
         .shuoshuo-comment .twikoo .tk-content blockquote,
