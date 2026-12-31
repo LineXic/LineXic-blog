@@ -102,6 +102,11 @@ body {
     overflow-wrap: anywhere;
 }
 
+/* 长链接换行 */
+.prose a {
+    overflow-wrap: anywhere;
+}
+
 @media (width < 48rem) {
     .prose pre,
     .prose pre code {
