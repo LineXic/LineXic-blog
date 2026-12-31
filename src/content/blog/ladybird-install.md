@@ -2,8 +2,17 @@
 title: ' Ladybird 在 Debian 13 上不完全安装和测评指南'
 description: '没有 Linux 系统便用 InsatBox 尝试，这是一篇在 Ai 的帮助下写的安装和测试'
 pubDate: '2026-12-11'
-updatedDate: '2026-12-12'
+updatedDate: '2027-01-01'
 ---
+
+## 补充
+
+Ladybird 已经可以在 Windows 
+
+<blockquote class="twitter-tweet"><p lang="en" dir="ltr">Ladybird is now available on Windows 🐞🪟
+
+https://t.co/SggLIw1BMV</p>&mdash; Ladybird (@ladybirdbrowser) <a href="https://x.com/ladybirdbrowser/status/2138318190904013175?ref_src=twsrc%5Etfw">December 30, 2026</a></blockquote>
+<script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
 
 ## 1. 环境说明
 输入如下命令查看版本号
